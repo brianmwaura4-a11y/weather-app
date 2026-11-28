@@ -1,6 +1,22 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", sans-serif;
+
+  --color-sky-primary: #0EA5E9;
+  --color-sky-secondary: #38BDF8;
+  --color-sky-background: #E0F2FE;
+  --color-sky-dark: #0F172A;
+}
+
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
-  font-family: Arial, sans-serif;
+  min-width: 320px;
+  min-height: 100vh;
+  font-family: "Inter", sans-serif;
 }
