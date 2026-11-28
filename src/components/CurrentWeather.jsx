@@ -1,0 +1,66 @@
+import { Heart, MapPin } from "lucide-react";
+import WeatherIcon from "../utils/WeatherIcon";
+
+function CurrentWeather({ weather }) {
+    return (
+        <section className="relative overflow-hidden rounded-3xl border border-white/40 bg-gradient-to-br from-sky-400 to-blue-500 p-6 text-white shadow-xl sm:p-8">
+
+            <div className="flex items-center justify-between">
+                <div>
+                    <div className="flex items-center gap-2">
+                      <MapPin size={18} />
+    
+                      <h2 className="text-xl font-semibold">
+                        {weather.city}, {weather.country}
+                      </h2>
+                    </div>
+    
+                    <p className="mt-2 text-sm text-white/80">
+                       Current weather
+                    </p>
+                </div>
+
+                <button
+                  aria-label="Add to favorites"
+                  className="rounded-full bg-white/20 p-3 transition hover:bg-white/30"
+                >
+                    <Heart size={22} />
+                </button>
+            </div>
+            
+            <div className="mt-8 flex items-center justify-between">
+                <div>
+                    <p className="text-7xl font-light tracking-tight">
+                        {weather.temperature}°
+                    </p>
+
+                    <p className="mt-2 text-xl font-medium">
+                        {weather.condition}
+                    </p>
+
+                    <p className="mt-2 text-sm text-white/80">
+                        Feels like {weather.feelslike}°
+                    </p>
+                </div>
+
+                <WeatherIcon
+                  condition={weather.icon}
+                  size={110}
+                  className="text-yellow-100"
+                />
+            </div>
+
+            <div className="mt-8 flex gap-5 border-t border-white/30 pt-5 text-sm">
+                <p>
+                    H: {weather.high}°
+                </p>
+
+                <p>
+                    L: {weather.low}°
+                </p>
+            </div>
+        </section>
+    );
+}
+
+export default CurrentWeather;

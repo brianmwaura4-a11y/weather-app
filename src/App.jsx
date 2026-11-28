@@ -1,6 +1,15 @@
 import Header from "./components/Header";
-import Hearder from "./components/Header";
 import SearchBar from "./components/SearchBar";
+import CurrentWeather from "./components/CurrentWeather";
+import WeatherDetails from "./components/WeatherDetails";
+import HourlyForecast from "./components/HourlyForecast";
+import WeeklyForecast from "./components/WeeklyForecast";
+
+import {
+  currentWeather,
+  hourlyForecast,
+  weeklyForecast,
+} from "./data/weatherData";
 
 function App() {
   return (
@@ -13,16 +22,25 @@ function App() {
           <SearchBar />
         </section>
 
-        <section className="mt-10 text-center">
-          <h2 className="text-3xl font-bold text-slate-800">
-            Welcome to WeatherCast
-          </h2>
-
-          <p className="mt-3 text-slate-600">
-            Discover the weather wherever you are.
-          </p>
-
+        <section className="mt-8">
+          <CurrentWeather weather={currentWeather} />
         </section>
+
+        <section className="mt-6">
+          <WeatherDetails weather={currentWeather} />
+        </section>
+
+        <section className="mt-6">
+          <HourlyForecast forecasts={hourlyForecast} />
+        </section>
+
+        <section className="mt-6">
+          <WeeklyForecast forecasts={weeklyForecast} />
+        </section>
+
+        <footer className="py-8 text-center text-sm text-slate-500">
+          WeatherCast Weather App
+        </footer>
 
       </div>
 
