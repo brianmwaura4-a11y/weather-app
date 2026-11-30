@@ -41,7 +41,7 @@ function App() {
   //Load Nairobi weather when the app starts
   useEffect(() => {
     fetchWeather("Nairobi");
-  }, []);
+  }, [fetchWeather]);
 
   useEffect(() => {
     if (darkMode) {

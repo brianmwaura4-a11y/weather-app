@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { searchCity, getWeather } from "../services/weatherApi";
 import { getWeatherInfo } from "../utils/weatherCodes";
 
@@ -9,7 +9,7 @@ function useWeather() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
-    async function fetchWeather(city) {
+    const fetchWeather = useCallback(async(city) => {
         try {
             setLoading(true);
             setError("");
@@ -87,33 +87,33 @@ function useWeather() {
         } finally {
             setLoading(false);
         }
-    }
+    }, []);
 
 
     async function fetchWeatherByLocation() {
         try {
             setLoading(true);
             setError("");
-        
+
             if (!navigator.geolocation) {
                 throw new Error("Geolocation is not supported by your browser.");
             }
-        
+
             navigator.geolocation.getCurrentPosition(
                 async (position) => {
                     try {
                         const { latitude, longitude } = position.coords;
-                    
+
                         const data = await getWeather(latitude, longitude);
                         const current = data.current;
                         const currentInfo = getWeatherInfo(current.weather_code);
-                    
+
                         const currentHourIndex = data.hourly.time.findIndex(
                             (time) => new Date(time) >= new Date(current.time)
                         );
-                    
+
                         const forecastStartIndex = Math.max(currentHourIndex, 0);
-                    
+
                         setWeather({
                             city: "Your Location",
                             country: "",
@@ -129,18 +129,18 @@ function useWeather() {
                             high: Math.round(data.daily.temperature_2m_max[0]),
                             low: Math.round(data.daily.temperature_2m_min[0]),
                         });
-                    
+
                         const hours = data.hourly.time.slice(
                             forecastStartIndex,
                             forecastStartIndex + 6
                         );
-                    
+
                         const hourly = hours.map((time, index) => {
                             const actualIndex = forecastStartIndex + index;
                             const info = getWeatherInfo(
                                 data.hourly.weather_code[actualIndex]
                             );
-                        
+
                             return {
                                 time: new Date(time).toLocaleTimeString("en", {
                                     hour: "numeric",
@@ -152,12 +152,12 @@ function useWeather() {
                                 icon: info.icon,
                             };
                         });
-                    
+
                         setHourlyForecast(hourly);
-                    
+
                         const weekly = data.daily.time.map((day, index) => {
                             const info = getWeatherInfo(data.daily.weather_code[index]);
-                        
+
                             return {
                                 day: new Date(day + "T12:00:00").toLocaleDateString(
                                     "en",
@@ -168,7 +168,7 @@ function useWeather() {
                                 icon: info.icon,
                             };
                         });
-                    
+
                         setWeeklyForecast(weekly);
                     } catch (err) {
                         setError(err.message || "Unable to retrieve local weather.");
