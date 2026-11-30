@@ -1,26 +1,30 @@
-import { CloudSun, Heart, Moon } from "lucide-react";
+import { CloudSun, Sun, Moon } from "lucide-react";
 
-function Header({ unit, onUnitChange }) {
+function Header({ unit, onUnitChange, darkMode, onThemeChange }) {
     return (
         <header className="flex items-center justify-between py-5">
             <div className="flex items-center gap-2">
                 <CloudSun size={32} className="text-sky-600" />
 
-                <h1 className="text-2xl font-bold text-slate-800">
+                <h1 className="text-2xl font-bold text-slate-800 dark:text-white">
                     WeatherCast
                 </h1>
             </div>
 
             <nav className="flex items-center gap-3">
-                <button className="rounded-full bg-white/50 p-3 text-slate-700 hoover:bg-white/80" aria-label="Favorites">
-                        <Heart size={21} />
+                <button
+                    onClick={onThemeChange}
+                    className="rounded-full bg-white/50 p-3 text-slate-700 transition hover:bg-white/80 dark:bg-slate-800 dark:text-yellow-400 dark:hover:bg-slate-700"
+                    aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+                    title= {darkMode ? "Switch to light mode" : "Switch to dark mode"}>
+                        {darkMode ? <Sun size={21} /> : <Moon size={21} />}
                 </button>
 
-                <div className="flex rounded-full bg-white/50 p-1">
+                <div className="flex rounded-full bg-white/50 p-1 dark:bg-slate-800">
                     <button
                       onClick={() => onUnitChange("C")}
                       className={`rounded-full px-3 py-2 text-sm font-semibold ${
-                        unit === "C" ? "bg-sky-500 text-white" : "text-slate-700"
+                        unit === "C" ? "bg-sky-500 text-white" : "text-slate-700 dark:text-slate-300"
                       }`}>
                         °C
                     </button>
@@ -28,7 +32,7 @@ function Header({ unit, onUnitChange }) {
                     <button 
                       onClick={() => onUnitChange("F")}
                       className={`rounded-full px-3 py-2 text-sm font-semibold ${
-                        unit === "F" ? "bg-sky-500 text-white" : "text-slate-700"
+                        unit === "F" ? "bg-sky-500 text-white" : "text-slate-700 dark:text-slate-300"
                       }`}>
                         °F
                       </button>

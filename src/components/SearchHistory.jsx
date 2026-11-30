@@ -6,12 +6,12 @@ function SearchHistory({ history, onSelect, onClear }) {
     }
 
     return (
-        <section className="mt-4 rounded-2xl border border-white/50 bg-white/40 p-5 shadow-md backdrop-blur-xl">
+        <section className="mt-4 rounded-2xl border border-white/50 bg-white/40 p-5 shadow-md backdrop-blur-xl dark:border-slate-700 dark:bg-slate-800/70">
             <div className="mb-4 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                    <Clock size={18} className="text-sky-600" />
+                    <Clock size={18} className="text-sky-600 dark:text-sky-400" />
 
-                    <h2 className="font-semibold text-slate-800">
+                    <h2 className="font-semibold text-slate-800 dark:text-white">
                         Recent Searches
                     </h2>
                 </div>
@@ -29,7 +29,7 @@ function SearchHistory({ history, onSelect, onClear }) {
                     <button
                       key={city}
                       onClick={() => onSelect(city)}
-                      className="rounded-full bg-white/70 px-4 py-2 text-sm text-slate-700 transition hover:bg-sky-100">
+                      className="rounded-full bg-white/70 px-4 py-2 text-sm text-slate-700 transition hover:bg-sky-100 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600">
                         {city}
                     </button>
                 ))}

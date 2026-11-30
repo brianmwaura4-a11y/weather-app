@@ -4,7 +4,7 @@ import { convertTemperature } from "../utils/temperature";
 
 function CurrentWeather({ weather, unit, isFavorite, onToggleFavorite }) {
     return (
-        <section className="relative overflow-hidden rounded-3xl border border-white/40 bg-gradient-to-br from-sky-400 to-blue-500 p-6 text-white shadow-xl sm:p-8">
+        <section className="relative overflow-hidden rounded-3xl border border-white/40 bg-gradient-to-br from-sky-400 to-blue-500 p-6 text-white shadow-xl transition-colors duration-300 dark:border-slate-700 dark:from-slate-800 dark:to-slate-950 sm:p-8">
 
             <div className="flex items-center justify-between">
                 <div>

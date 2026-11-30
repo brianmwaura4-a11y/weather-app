@@ -15,6 +15,9 @@ import useFavorites from "./hooks/useFavorites";
 
 function App() {
   const [unit, setUnit] = useState("C");
+  const [ darkMode, setDarkMode ] = useState(() => {
+    return localStorage.getItem("weathercast-theme") === "dark";
+  })
   const { history, addToHistory, clearHistory } = useSearchHistory();
   const { favorites, toggleFavorite } = useFavorites();
   const {
@@ -40,11 +43,25 @@ function App() {
     fetchWeather("Nairobi");
   }, []);
 
+  useEffect(() => {
+    if (darkMode) {
+      document.documentElement.classList.add("dark");
+      localStorage.setItem("weathercast-theme", "dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+      localStorage.setItem("weathercast-theme", "light");
+    }
+  }, [darkMode]);
+
   return (
-    <main className="min-h-screen bg-gradient-to-br from-sky-200 via-sky-100 to-blue-200 px-4 py-6 sm:px-8">
+    <main className="min-h-screen bg-gradient-to-br from-sky-200 via-sky-100 to-blue-200 px-4 py-6 text-slate-900 transition-colors duration-300 dark:from-slate-950 dark:via-slate-900 dark:to-slate-800 dark:text-white sm:px-8">
 
       <div className="mx-auto max-w-6xl">
-        <Header unit={unit} onUnitChange={setUnit} />
+        <Header
+          unit={unit} 
+          onUnitChange={setUnit}
+          darkMode={darkMode}
+          onThemeChange={() => setDarkMode(!darkMode)} />
 
         <section className="mx-auto mt-8 max-w-2xl">
           <SearchBar
@@ -69,13 +86,13 @@ function App() {
         </section>
 
         {loading && (
-          <p className="mt-10 rounded-xl bg-red-100 p-4 text-center text-red-700">
+          <p className="mt-10 rounded-xl bg-red-100 p-4 text-center text-sky-700 dark:bg-sky-950 dark:text-sky-200">
             Loading weather information...
           </p>
         )}
 
         {error && (
-          <p className="mt-10 rounded-xl bg-red-100 p-4 text-center text-red-700">
+          <p className="mt-10 rounded-xl bg-red-100 p-4 text-center text-red-700 dark:bg-red-950 dark:text-red-200">
             {error}
           </p>
         )}
@@ -105,7 +122,7 @@ function App() {
           </>
         )}
 
-        <footer className="py-8 text-center text-sm text-slate-500">
+        <footer className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
           WeatherCast Weather App
         </footer>
 
