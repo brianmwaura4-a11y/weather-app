@@ -38,11 +38,24 @@ const weatherConditions = {
     99: { description:"Thunderstorm with Heavy Hail", icon: "storm" },    
 };
 
-export function getWeatherInfo(code) {
-    return (
-        weatherConditions[code] || {
-            description: "Unknown Conditions",
-            icon: "cloud",
+export function getWeatherInfo(code, isDay = 1) {
+    const condition = weatherConditions[code] || {
+        description: "Unknown Conditions",
+        icon: "cloud",
+    };
+
+    let icon = condition.icon;
+
+    if (isDay === 0) {
+        if (code === 0 || code === 1) {
+            icon = "moon";
+        } else if (code === 2) {
+            icon = "cloud-moon";
         }
-    );
+    }
+
+    return {
+        ...condition,
+        icon,
+    };
 }

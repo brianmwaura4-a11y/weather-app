@@ -34,11 +34,13 @@ export async function getWeather(latitude, longitude) {
             "apparent_temperature",
             "weather_code",
             "wind_speed_10m",
+            "is_day",
         ].join(","),
         hourly: [
             "temperature_2m",
             "weather_code",
             "visibility",
+            "is_day",
         ].join(","),
         daily: [
             "weather_code",

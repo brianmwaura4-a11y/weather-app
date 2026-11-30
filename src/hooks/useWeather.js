@@ -25,7 +25,7 @@ function useWeather() {
             );
 
             const current = data.current;
-            const currentInfo = getWeatherInfo(current.weather_code);
+            const currentInfo = getWeatherInfo(current.weather_code, current.is_day);
 
             const currentHourIndex = data.hourly.time.findIndex((time) => new Date(time) >= new Date(current.time));
 
@@ -51,7 +51,7 @@ function useWeather() {
 
             const hourly = hours.map((time, index) => {
                 const actualIndex = forecastStartIndex + index;
-                const info = getWeatherInfo(data.hourly.weather_code[actualIndex]);
+                const info = getWeatherInfo(data.hourly.weather_code[actualIndex], data.hourly.is_day[actualIndex]);
 
                 return {
                     time: new Date(time).toLocaleTimeString("en", {
@@ -106,7 +106,7 @@ function useWeather() {
 
                         const data = await getWeather(latitude, longitude);
                         const current = data.current;
-                        const currentInfo = getWeatherInfo(current.weather_code);
+                        const currentInfo = getWeatherInfo(current.weather_code, current.is_day);
 
                         const currentHourIndex = data.hourly.time.findIndex(
                             (time) => new Date(time) >= new Date(current.time)
@@ -138,7 +138,8 @@ function useWeather() {
                         const hourly = hours.map((time, index) => {
                             const actualIndex = forecastStartIndex + index;
                             const info = getWeatherInfo(
-                                data.hourly.weather_code[actualIndex]
+                                data.hourly.weather_code[actualIndex],
+                                data.hourly.is_day[actualIndex]
                             );
 
                             return {

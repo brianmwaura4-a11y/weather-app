@@ -1,7 +1,9 @@
 import {
     Sun,
+    Moon,
     Cloud,
     CloudSun,
+    CloudMoon,
     CloudRain,
     CloudDrizzle,
     CloudFog,
@@ -11,8 +13,10 @@ import {
 
 const weatherIcons = {
     sun: Sun,
+    moon: Moon,
     cloud: Cloud,
     "cloud-sun": CloudSun,
+    "cloud-moon": CloudMoon,
     "cloud-rain": CloudRain,
     "cloud-drizzle": CloudDrizzle,
     fog: CloudFog,
@@ -20,14 +24,14 @@ const weatherIcons = {
     storm: CloudLightning,
 };
 
-function WeatherIcon({ condition, size = 32, className = ""}) {
+function WeatherIcon({ condition, size = 32, className = "" }) {
     const Icon = weatherIcons[condition] || Cloud;
 
     return (
-        <Icon 
-          size={size}
-          className={className}
-          strokeWidth={1.7}
+        <Icon
+            size={size}
+            className={className}
+            strokeWidth={1.7}
         />
     );
 }
