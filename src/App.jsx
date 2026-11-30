@@ -54,16 +54,16 @@ function App() {
   }, [darkMode]);
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-sky-200 via-sky-100 to-blue-200 px-4 py-6 text-slate-900 transition-colors duration-300 dark:from-slate-950 dark:via-slate-900 dark:to-slate-800 dark:text-white sm:px-8">
+    <main className="min-h-screen bg-gradient-to-br from-sky-200 via-sky-100 to-blue-200 px-3 py-4 text-slate-900 transition-colors duration-300 dark:from-slate-950 dark:via-slate-900 dark:to-slate-800 dark:text-white sm:px-6 sm:py-6 lg:px-8">
 
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto w-full max-w-6xl">
         <Header
           unit={unit} 
           onUnitChange={setUnit}
           darkMode={darkMode}
           onThemeChange={() => setDarkMode(!darkMode)} />
 
-        <section className="mx-auto mt-8 max-w-2xl">
+        <section className="mx-auto mt-6 w-full max-w-2xl sm:mt-8">
           <SearchBar
             onSearch={handleCitySearch}
             onLocation={fetchWeatherByLocation}
@@ -99,7 +99,7 @@ function App() {
 
         {weather && !loading && (
           <>
-            <section className="mt-8">
+            <section className="mt-6 sm:mt-8">
               <CurrentWeather
                 weather={weather}
                 unit={unit}

@@ -2,16 +2,16 @@ import { CloudSun, Sun, Moon } from "lucide-react";
 
 function Header({ unit, onUnitChange, darkMode, onThemeChange }) {
     return (
-        <header className="flex items-center justify-between py-5">
-            <div className="flex items-center gap-2">
-                <CloudSun size={32} className="text-sky-600" />
+        <header className="flex flex-wrap items-center justify-between gap-4 py-5 sm:flex-nowrap">
+            <div className="flex shrink-0 items-center gap-2">
+                <CloudSun size={32} className="text-sky-600 dark:text-sky-400" />
 
                 <h1 className="text-2xl font-bold text-slate-800 dark:text-white">
                     WeatherCast
                 </h1>
             </div>
 
-            <nav className="flex items-center gap-3">
+            <nav className="flex shrink-0 items-center gap-2 sm:gap-3">
                 <button
                     onClick={onThemeChange}
                     className="rounded-full bg-white/50 p-3 text-slate-700 transition hover:bg-white/80 dark:bg-slate-800 dark:text-yellow-400 dark:hover:bg-slate-700"

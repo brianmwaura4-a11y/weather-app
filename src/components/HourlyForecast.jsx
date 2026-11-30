@@ -9,7 +9,7 @@ function HourlyForecast({ forecasts, unit }) {
                 Hourly Forecast
             </h2>
 
-            <div className="flex gap-6 overflow-x-auto pb-3">
+            <div className="flex gap-6 overflow-x-auto pb-3 [scrollbar-width:thin]">
                 {forecasts.map((forecast) => (
                     <div key={forecast.time} className="flex min-w-16 flex-col items-center gap-3">
                         <p className="text-sm text-slate-500 dark:text-slate-400">

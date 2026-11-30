@@ -18,7 +18,7 @@ function SearchBar({ onSearch, onLocation }) {
     return (
         <form
             onSubmit={handleSubmit} 
-            className="flex items-center gap-3 rounded-2xl border border-white/60 bg-white/40 p-3 shadow-lg backdrop-blur-xl dark:border-slate-700 dark:bg-slate-800/70">
+            className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/60 bg-white/40 p-3 shadow-lg backdrop-blur-xl dark:border-slate-700 dark:bg-slate-800/70 sm:flex-nowrap sm:gap-3">
             <Search className="shrink-0 text-sky-600 dark:text-sky-400" size={22} />
 
             <input
@@ -26,7 +26,7 @@ function SearchBar({ onSearch, onLocation }) {
               value={city}
               onChange={(event) => setCity(event.target.value)}
               placeholder="Search for a city..."
-              className="w-full bg-transparent text-slate-800 outline-none placeholder:text-slate-500 dark:text-white dark:placeholder:text-slate-400" 
+              className="min-w-0 flex-1 bg-transparent text-slate-800 outline-none placeholder:text-slate-500 dark:text-white dark:placeholder:text-slate-400"
             />
 
             <button

@@ -6,12 +6,12 @@ function CurrentWeather({ weather, unit, isFavorite, onToggleFavorite }) {
     return (
         <section className="relative overflow-hidden rounded-3xl border border-white/40 bg-gradient-to-br from-sky-400 to-blue-500 p-6 text-white shadow-xl transition-colors duration-300 dark:border-slate-700 dark:from-slate-800 dark:to-slate-950 sm:p-8">
 
-            <div className="flex items-center justify-between">
+            <div className="flex items-start justify-between gap-3">
                 <div>
                     <div className="flex items-center gap-2">
                       <MapPin size={18} />
     
-                      <h2 className="text-xl font-semibold">
+                      <h2 className="text-lg font-semibold sm:text-xl">
                         {weather.city}, {weather.country}
                       </h2>
                     </div>
@@ -33,9 +33,9 @@ function CurrentWeather({ weather, unit, isFavorite, onToggleFavorite }) {
                 </button>
             </div>
             
-            <div className="mt-8 flex items-center justify-between">
+            <div className="mt-8 flex items-center justify-between gap-3">
                 <div>
-                    <p className="text-7xl font-light tracking-tight">
+                    <p className="text-6xl font-light tracking-tight sm:text-7xl">
                         {convertTemperature(weather.temperature, unit)}°
                     </p>
 
@@ -50,8 +50,8 @@ function CurrentWeather({ weather, unit, isFavorite, onToggleFavorite }) {
 
                 <WeatherIcon
                   condition={weather.icon}
-                  size={110}
-                  className="text-yellow-100"
+                  size={90}
+                  className="shrink-0 text-yellow-100 sm:size-[110px]"
                 />
             </div>
 

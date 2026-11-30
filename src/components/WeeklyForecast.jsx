@@ -9,10 +9,10 @@ function WeeklyForecast({ forecasts, unit }) {
                 7-Day Forecast
             </h2>
 
-            <div className="space-y-5">
+            <div className="space-y-5 sm:spacey-6">
 
                 {forecasts.map((forecast) => (
-                    <div  key={forecast.day} className="flex items-center justify-between gap-3">
+                    <div  key={forecast.day} className="flex items-center justify-between gap-2 rounded-xl p-2 transition-colors hover:bg-sky-50 dark:hover:bg-slate700/60 sm:gap-3">
                         <p className="w-24 text-sm font-medium text-slate-700 dark:text-slate-200">
                             {forecast.day}
                         </p>
