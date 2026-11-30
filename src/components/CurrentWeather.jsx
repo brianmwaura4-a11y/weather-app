@@ -1,7 +1,8 @@
 import { Heart, MapPin } from "lucide-react";
 import WeatherIcon from "../utils/WeatherIcon";
+import { convertTemperature } from "../utils/temperature";
 
-function CurrentWeather({ weather }) {
+function CurrentWeather({ weather, unit, isFavorite, onToggleFavorite }) {
     return (
         <section className="relative overflow-hidden rounded-3xl border border-white/40 bg-gradient-to-br from-sky-400 to-blue-500 p-6 text-white shadow-xl sm:p-8">
 
@@ -21,17 +22,21 @@ function CurrentWeather({ weather }) {
                 </div>
 
                 <button
-                  aria-label="Add to favorites"
+                  onClick={onToggleFavorite}
+                  aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
                   className="rounded-full bg-white/20 p-3 transition hover:bg-white/30"
                 >
-                    <Heart size={22} />
+                    <Heart
+                     size={22}
+                     fill={isFavorite ? "currentColor" : "none"}
+                     className={isFavorite ? "text-rose-200" : "text-white"} />
                 </button>
             </div>
             
             <div className="mt-8 flex items-center justify-between">
                 <div>
                     <p className="text-7xl font-light tracking-tight">
-                        {weather.temperature}°
+                        {convertTemperature(weather.temperature, unit)}°
                     </p>
 
                     <p className="mt-2 text-xl font-medium">
@@ -39,7 +44,7 @@ function CurrentWeather({ weather }) {
                     </p>
 
                     <p className="mt-2 text-sm text-white/80">
-                        Feels like {weather.feelslike}°
+                        Feels like {convertTemperature(weather.feelsLike, unit)}°
                     </p>
                 </div>
 
@@ -52,11 +57,11 @@ function CurrentWeather({ weather }) {
 
             <div className="mt-8 flex gap-5 border-t border-white/30 pt-5 text-sm">
                 <p>
-                    H: {weather.high}°
+                    H: {convertTemperature(weather.high, unit)}°
                 </p>
 
                 <p>
-                    L: {weather.low}°
+                    L: {convertTemperature(weather.low, unit)}°
                 </p>
             </div>
         </section>

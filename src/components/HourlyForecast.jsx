@@ -1,6 +1,7 @@
 import WeatherIcon from "../utils/WeatherIcon";
+import { convertTemperature } from "../utils/temperature";
 
-function HourlyForecast({ forecasts }) {
+function HourlyForecast({ forecasts, unit }) {
     return (
         <section className="rounded-3xl border border-white/50 bg-white/40 p-6 shadow-lg backdrop-blur-xl">
 
@@ -18,7 +19,7 @@ function HourlyForecast({ forecasts }) {
                         <WeatherIcon condition={forecast.icon} size={30} className="text-sky-600" />
 
                         <p className="font-bold text-slate-800">
-                            {forecast.temperature}°
+                            {convertTemperature(forecast.temperature, unit)}°
                         </p>
                     </div>
                 ))}

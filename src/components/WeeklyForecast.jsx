@@ -1,6 +1,7 @@
 import WeatherIcon from "../utils/WeatherIcon";
+import { convertTemperature } from "../utils/temperature";
 
-function WeeklyForecast({ forecasts }) {
+function WeeklyForecast({ forecasts, unit }) {
     return (
         <section className="rounded-3xl border border-white/50 bg-white/40 p-6 shadow-lg backdrop-blur-xl">
 
@@ -20,11 +21,11 @@ function WeeklyForecast({ forecasts }) {
 
                         <div className="flex gap-4 text-sm">
                             <span className="font-bold text-slate-800">
-                                {forecast.high}°
+                                {convertTemperature(forecast.high, unit)}°
                             </span>
 
                             <span className="text-slate-500">
-                                {forecast.low}°
+                                {convertTemperature(forecast.low, unit)}°
                             </span>
                         </div>
                     </div>
