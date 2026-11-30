@@ -50,14 +50,15 @@ function useWeather() {
             const hours = data.hourly.time.slice(forecastStartIndex, forecastStartIndex + 6);
 
             const hourly = hours.map((time, index) => {
-                const info = getWeatherInfo(data.hourly.weather_code[index]);
+                const actualIndex = forecastStartIndex + index;
+                const info = getWeatherInfo(data.hourly.weather_code[actualIndex]);
 
                 return {
                     time: new Date(time).toLocaleTimeString("en", {
                         hour: "numeric",
                         hour12: true,
                     }),
-                    temperature: Math.round(data.hourly.temperature_2m[index]),
+                    temperature: Math.round(data.hourly.temperature_2m[actualIndex]),
                     icon: info.icon,
                 };
             });
@@ -79,81 +80,96 @@ function useWeather() {
             });
 
             setWeeklyForecast(weekly);
+                return true;
         } catch (err) {
             setError(err.message || "Something went wrong.");
+            return false;
         } finally {
             setLoading(false);
         }
     }
 
+
     async function fetchWeatherByLocation() {
         try {
             setLoading(true);
             setError("");
-
+        
             if (!navigator.geolocation) {
                 throw new Error("Geolocation is not supported by your browser.");
             }
-
+        
             navigator.geolocation.getCurrentPosition(
                 async (position) => {
-                    try{
+                    try {
                         const { latitude, longitude } = position.coords;
-
+                    
                         const data = await getWeather(latitude, longitude);
-
-                        // Reverse geocoding will be added later.
                         const current = data.current;
                         const currentInfo = getWeatherInfo(current.weather_code);
-
+                    
+                        const currentHourIndex = data.hourly.time.findIndex(
+                            (time) => new Date(time) >= new Date(current.time)
+                        );
+                    
+                        const forecastStartIndex = Math.max(currentHourIndex, 0);
+                    
                         setWeather({
                             city: "Your Location",
                             country: "",
-                            temperature: Math.round(current.temperature_2m[actualIndex]),
+                            temperature: Math.round(current.temperature_2m),
                             feelsLike: Math.round(current.apparent_temperature),
                             condition: currentInfo.description,
+                            icon: currentInfo.icon,
+                            humidity: current.relative_humidity_2m,
                             windSpeed: current.wind_speed_10m,
-                            visibility: Math.round(data.hourly.visibility[0] / 1000),
+                            visibility: Math.round(
+                                data.hourly.visibility[forecastStartIndex] / 1000
+                            ),
                             high: Math.round(data.daily.temperature_2m_max[0]),
                             low: Math.round(data.daily.temperature_2m_min[0]),
                         });
-
-                        const startIndex = Math.max(
-                            data.hourly.time.findIndex(
-                                (time) => new Date(time) >= new Date(current.time)), 0 );
-
-                        setHourlyForecast(
-                            data.hourly.time.slice(startIndex, startIndex + 6).map((time, index) => {
-                                const info = getWeatherInfo(
-                                    data.hourly.weather_code[actualIndex]
-                                );
-
-                                return {
-                                    time: new Date(time).toLocaleTimeString("en", {
-                                        hour: "numeric",
-                                        hour12: true,
-                                    }),
-                                    temperature: Math.round(data.hourly.temperature_2m[actualIndex]),
-                                    icon: info.icon,
-                                };
-                            })
+                    
+                        const hours = data.hourly.time.slice(
+                            forecastStartIndex,
+                            forecastStartIndex + 6
                         );
+                    
+                        const hourly = hours.map((time, index) => {
+                            const actualIndex = forecastStartIndex + index;
+                            const info = getWeatherInfo(
+                                data.hourly.weather_code[actualIndex]
+                            );
                         
-                        setWeeklyForecast(
-                            data.daily.time.map((day, index) => {
-                                const actualIndex = forecastStartIndex + index;
-                                const info = getWeatherInfo(data.daily.weather_code[actualIndex]);
-
-                                return {
-                                    day: new Date(day + "T12:00:00").toLocaleDateString("en", {
-                                        weekday: "long",
-                                    }),
-                                    high: Math.round(data.daily.temperature_2m_max[index]),
-                                    low: Math.round(data.daily.temperature_2m_min[index]),
-                                    icon: info.icon,
-                                };
-                            })
-                        );
+                            return {
+                                time: new Date(time).toLocaleTimeString("en", {
+                                    hour: "numeric",
+                                    hour12: true,
+                                }),
+                                temperature: Math.round(
+                                    data.hourly.temperature_2m[actualIndex]
+                                ),
+                                icon: info.icon,
+                            };
+                        });
+                    
+                        setHourlyForecast(hourly);
+                    
+                        const weekly = data.daily.time.map((day, index) => {
+                            const info = getWeatherInfo(data.daily.weather_code[index]);
+                        
+                            return {
+                                day: new Date(day + "T12:00:00").toLocaleDateString(
+                                    "en",
+                                    { weekday: "long" }
+                                ),
+                                high: Math.round(data.daily.temperature_2m_max[index]),
+                                low: Math.round(data.daily.temperature_2m_min[index]),
+                                icon: info.icon,
+                            };
+                        });
+                    
+                        setWeeklyForecast(weekly);
                     } catch (err) {
                         setError(err.message || "Unable to retrieve local weather.");
                     } finally {
@@ -166,10 +182,11 @@ function useWeather() {
                 }
             );
         } catch (err) {
-            setError(err.message);
+            setError(err.message || "Unable to retrieve local weather.");
             setLoading(false);
         }
     }
+
 
     return {
         weather,

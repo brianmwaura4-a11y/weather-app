@@ -1,42 +1,109 @@
+import { useEffect, useState } from "react";
+
 import Header from "./components/Header";
 import SearchBar from "./components/SearchBar";
 import CurrentWeather from "./components/CurrentWeather";
 import WeatherDetails from "./components/WeatherDetails";
 import HourlyForecast from "./components/HourlyForecast";
 import WeeklyForecast from "./components/WeeklyForecast";
+import SearchHistory from "./components/SearchHistory";
+import FavoriteCities from "./components/FavoriteCities";
 
-import {
-  currentWeather,
-  hourlyForecast,
-  weeklyForecast,
-} from "./data/weatherData";
+import useWeather from "./hooks/useWeather";
+import useSearchHistory from "./hooks/useSearchHistory";
+import useFavorites from "./hooks/useFavorites";
 
 function App() {
+  const [unit, setUnit] = useState("C");
+  const { history, addToHistory, clearHistory } = useSearchHistory();
+  const { favorites, toggleFavorite } = useFavorites();
+  const {
+    weather,
+    hourlyForecast,
+    weeklyForecast,
+    loading,
+    error,
+    fetchWeather,
+    fetchWeatherByLocation,
+  } = useWeather();
+
+  async function handleCitySearch(city) {
+    const success = await fetchWeather(city);
+
+    if (success) {
+      addToHistory(city);
+    }
+  }
+
+  //Load Nairobi weather when the app starts
+  useEffect(() => {
+    fetchWeather("Nairobi");
+  }, []);
+
   return (
-    <main className="min-h-screen bg-gradient-to-br from-sky-200 via-sky-100 to-blu-200 px-4 py-6 sm:px-8">
+    <main className="min-h-screen bg-gradient-to-br from-sky-200 via-sky-100 to-blue-200 px-4 py-6 sm:px-8">
 
       <div className="mx-auto max-w-6xl">
-        <Header />
+        <Header unit={unit} onUnitChange={setUnit} />
 
         <section className="mx-auto mt-8 max-w-2xl">
-          <SearchBar />
+          <SearchBar
+            onSearch={handleCitySearch}
+            onLocation={fetchWeatherByLocation}
+          />
         </section>
 
-        <section className="mt-8">
-          <CurrentWeather weather={currentWeather} />
+        <section className="mx-auto max-w-2xl">
+          <SearchHistory
+            history={history}
+            onSelect={handleCitySearch}
+            onClear={clearHistory}
+          />
         </section>
 
-        <section className="mt-6">
-          <WeatherDetails weather={currentWeather} />
+        <section className="mx-auto max-w-2xl">
+          <FavoriteCities
+            favorites={favorites}
+            onSelect={handleCitySearch}
+            onRemove={toggleFavorite} />
         </section>
 
-        <section className="mt-6">
-          <HourlyForecast forecasts={hourlyForecast} />
-        </section>
+        {loading && (
+          <p className="mt-10 rounded-xl bg-red-100 p-4 text-center text-red-700">
+            Loading weather information...
+          </p>
+        )}
 
-        <section className="mt-6">
-          <WeeklyForecast forecasts={weeklyForecast} />
-        </section>
+        {error && (
+          <p className="mt-10 rounded-xl bg-red-100 p-4 text-center text-red-700">
+            {error}
+          </p>
+        )}
+
+        {weather && !loading && (
+          <>
+            <section className="mt-8">
+              <CurrentWeather
+                weather={weather}
+                unit={unit}
+                isFavorite={favorites.some((city) => city.toLowerCase() === weather.city.toLowerCase())}
+                onToggleFavorite={() => toggleFavorite(weather.city)} 
+              />
+            </section>
+
+            <section className="mt-6">
+              <WeatherDetails weather={weather} />
+            </section>
+
+            <section className="mt-6">
+              <HourlyForecast forecasts={hourlyForecast} unit={unit} />
+            </section>
+
+            <section className="mt-6">
+              <WeeklyForecast forecasts={weeklyForecast} unit={unit} />
+            </section>
+          </>
+        )}
 
         <footer className="py-8 text-center text-sm text-slate-500">
           WeatherCast Weather App
