@@ -162,3 +162,6 @@ Developed as a software engineering learning project.
 ---
 
 WeatherCast — Your weather, at a glance. 🌤️
+
+## Live Demo
+Visit the application: https://weathercast-mu.vercel.app
