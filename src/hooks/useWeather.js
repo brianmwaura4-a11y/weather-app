@@ -1,6 +1,13 @@
 import { useCallback, useState } from "react";
-import { searchCity, getWeather } from "../services/weatherApi";
+
+import {
+    searchCity,
+    getWeather,
+    getCurrentWeather,
+} from "../services/weatherApi";
+
 import { getWeatherInfo } from "../utils/weatherCodes";
+import { getWeatherApiInfo } from "../utils/weatherApiCodes";
 
 function useWeather() {
     const [weather, setWeather] = useState(null);
@@ -9,56 +16,83 @@ function useWeather() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
-    const fetchWeather = useCallback(async(city) => {
+    // Fetch weather using a city name
+    const fetchWeather = useCallback(async (city) => {
         try {
             setLoading(true);
             setError("");
 
-            // Find the city
+            // Find the selected city
             const cities = await searchCity(city);
             const selectedCity = cities[0];
 
-            // Get weather using its coordinates
-            const data = await getWeather(
-                selectedCity.latitude,
-                selectedCity.longitude
+            // Fetch current weather and forecasts
+            const [currentData, forecastData] = await Promise.all([
+                getCurrentWeather(
+                    `${selectedCity.latitude},${selectedCity.longitude}`
+                ),
+                getWeather(
+                    selectedCity.latitude,
+                    selectedCity.longitude
+                ),
+            ]);
+
+            // Prepare current weather using WeatherAPI
+            const current = currentData.current;
+
+            const currentInfo = getWeatherApiInfo(
+                current.condition.code,
+                current.is_day
             );
 
-            const current = data.current;
-            const currentInfo = getWeatherInfo(current.weather_code, current.is_day);
+            setWeather({
+                city: currentData.location.name,
+                country: currentData.location.country,
+                temperature: Math.round(current.temp_c),
+                feelsLike: Math.round(current.feelslike_c),
+                condition: currentInfo.description,
+                icon: currentInfo.icon,
+                humidity: current.humidity,
+                windSpeed: current.wind_kph,
+                visibility: current.vis_km,
+                high: Math.round(
+                    forecastData.daily.temperature_2m_max[0]
+                ),
+                low: Math.round(
+                    forecastData.daily.temperature_2m_min[0]
+                ),
+            });
 
-            const currentHourIndex = data.hourly.time.findIndex((time) => new Date(time) >= new Date(current.time));
+            // Find the current hour in the Open-Meteo forecast
+            const currentHourIndex = forecastData.hourly.time.findIndex(
+                (time) =>
+                    new Date(time) >= new Date(forecastData.current.time)
+            );
 
             const forecastStartIndex = Math.max(currentHourIndex, 0);
 
-            // Prepare current weather
-            setWeather({
-                city: selectedCity.name,
-                country: selectedCity.country,
-                temperature: Math.round(current.temperature_2m),
-                feelsLike: Math.round(current.apparent_temperature),
-                condition: currentInfo.description,
-                icon: currentInfo.icon,
-                humidity: current.relative_humidity_2m,
-                windSpeed: current.wind_speed_10m,
-                visibility: Math.round(data.hourly.visibility[forecastStartIndex] / 1000),
-                high: Math.round(data.daily.temperature_2m_max[0]),
-                low: Math.round(data.daily.temperature_2m_min[0]),
-            });
-
             // Prepare hourly forecast
-            const hours = data.hourly.time.slice(forecastStartIndex, forecastStartIndex + 6);
+            const hours = forecastData.hourly.time.slice(
+                forecastStartIndex,
+                forecastStartIndex + 6
+            );
 
             const hourly = hours.map((time, index) => {
                 const actualIndex = forecastStartIndex + index;
-                const info = getWeatherInfo(data.hourly.weather_code[actualIndex], data.hourly.is_day[actualIndex]);
+
+                const info = getWeatherInfo(
+                    forecastData.hourly.weather_code[actualIndex],
+                    forecastData.hourly.is_day[actualIndex]
+                );
 
                 return {
                     time: new Date(time).toLocaleTimeString("en", {
                         hour: "numeric",
                         hour12: true,
                     }),
-                    temperature: Math.round(data.hourly.temperature_2m[actualIndex]),
+                    temperature: Math.round(
+                        forecastData.hourly.temperature_2m[actualIndex]
+                    ),
                     icon: info.icon,
                 };
             });
@@ -66,21 +100,29 @@ function useWeather() {
             setHourlyForecast(hourly);
 
             // Prepare weekly forecast
-            const weekly = data.daily.time.map((day, index) => {
-                const info = getWeatherInfo(data.daily.weather_code[index]);
+            const weekly = forecastData.daily.time.map((day, index) => {
+                const info = getWeatherInfo(
+                    forecastData.daily.weather_code[index]
+                );
 
                 return {
-                    day: new Date(day + "T12:00:00").toLocaleDateString("en", {
-                        weekday: "long",
-                    }),
-                    high: Math.round(data.daily.temperature_2m_max[index]),
-                    low: Math.round(data.daily.temperature_2m_min[index]),
+                    day: new Date(day + "T12:00:00").toLocaleDateString(
+                        "en",
+                        { weekday: "long" }
+                    ),
+                    high: Math.round(
+                        forecastData.daily.temperature_2m_max[index]
+                    ),
+                    low: Math.round(
+                        forecastData.daily.temperature_2m_min[index]
+                    ),
                     icon: info.icon,
                 };
             });
 
             setWeeklyForecast(weekly);
-                return true;
+
+            return true;
         } catch (err) {
             setError(err.message || "Something went wrong.");
             return false;
@@ -89,14 +131,16 @@ function useWeather() {
         }
     }, []);
 
-
+    // Fetch weather using the device's GPS location
     async function fetchWeatherByLocation() {
         try {
             setLoading(true);
             setError("");
 
             if (!navigator.geolocation) {
-                throw new Error("Geolocation is not supported by your browser.");
+                throw new Error(
+                    "Geolocation is not supported by your browser."
+                );
             }
 
             navigator.geolocation.getCurrentPosition(
@@ -104,42 +148,63 @@ function useWeather() {
                     try {
                         const { latitude, longitude } = position.coords;
 
-                        const data = await getWeather(latitude, longitude);
-                        const current = data.current;
-                        const currentInfo = getWeatherInfo(current.weather_code, current.is_day);
+                        // Fetch current weather and forecasts
+                        const [currentData, forecastData] = await Promise.all([
+                            getCurrentWeather(`${latitude},${longitude}`),
+                            getWeather(latitude, longitude),
+                        ]);
 
-                        const currentHourIndex = data.hourly.time.findIndex(
-                            (time) => new Date(time) >= new Date(current.time)
+                        // Prepare current weather using WeatherAPI
+                        const current = currentData.current;
+
+                        const currentInfo = getWeatherApiInfo(
+                            current.condition.code,
+                            current.is_day
                         );
 
-                        const forecastStartIndex = Math.max(currentHourIndex, 0);
-
                         setWeather({
-                            city: "Your Location",
-                            country: "",
-                            temperature: Math.round(current.temperature_2m),
-                            feelsLike: Math.round(current.apparent_temperature),
+                            city: currentData.location.name,
+                            country: currentData.location.country,
+                            temperature: Math.round(current.temp_c),
+                            feelsLike: Math.round(current.feelslike_c),
                             condition: currentInfo.description,
                             icon: currentInfo.icon,
-                            humidity: current.relative_humidity_2m,
-                            windSpeed: current.wind_speed_10m,
-                            visibility: Math.round(
-                                data.hourly.visibility[forecastStartIndex] / 1000
+                            humidity: current.humidity,
+                            windSpeed: current.wind_kph,
+                            visibility: current.vis_km,
+                            high: Math.round(
+                                forecastData.daily.temperature_2m_max[0]
                             ),
-                            high: Math.round(data.daily.temperature_2m_max[0]),
-                            low: Math.round(data.daily.temperature_2m_min[0]),
+                            low: Math.round(
+                                forecastData.daily.temperature_2m_min[0]
+                            ),
                         });
 
-                        const hours = data.hourly.time.slice(
+                        // Find the current hour
+                        const currentHourIndex =
+                            forecastData.hourly.time.findIndex(
+                                (time) =>
+                                    new Date(time) >=
+                                    new Date(forecastData.current.time)
+                            );
+
+                        const forecastStartIndex = Math.max(
+                            currentHourIndex,
+                            0
+                        );
+
+                        // Prepare hourly forecast
+                        const hours = forecastData.hourly.time.slice(
                             forecastStartIndex,
                             forecastStartIndex + 6
                         );
 
                         const hourly = hours.map((time, index) => {
                             const actualIndex = forecastStartIndex + index;
+
                             const info = getWeatherInfo(
-                                data.hourly.weather_code[actualIndex],
-                                data.hourly.is_day[actualIndex]
+                                forecastData.hourly.weather_code[actualIndex],
+                                forecastData.hourly.is_day[actualIndex]
                             );
 
                             return {
@@ -148,7 +213,9 @@ function useWeather() {
                                     hour12: true,
                                 }),
                                 temperature: Math.round(
-                                    data.hourly.temperature_2m[actualIndex]
+                                    forecastData.hourly.temperature_2m[
+                                        actualIndex
+                                    ]
                                 ),
                                 icon: info.icon,
                             };
@@ -156,38 +223,58 @@ function useWeather() {
 
                         setHourlyForecast(hourly);
 
-                        const weekly = data.daily.time.map((day, index) => {
-                            const info = getWeatherInfo(data.daily.weather_code[index]);
+                        // Prepare weekly forecast
+                        const weekly = forecastData.daily.time.map(
+                            (day, index) => {
+                                const info = getWeatherInfo(
+                                    forecastData.daily.weather_code[index]
+                                );
 
-                            return {
-                                day: new Date(day + "T12:00:00").toLocaleDateString(
-                                    "en",
-                                    { weekday: "long" }
-                                ),
-                                high: Math.round(data.daily.temperature_2m_max[index]),
-                                low: Math.round(data.daily.temperature_2m_min[index]),
-                                icon: info.icon,
-                            };
-                        });
+                                return {
+                                    day: new Date(
+                                        day + "T12:00:00"
+                                    ).toLocaleDateString("en", {
+                                        weekday: "long",
+                                    }),
+                                    high: Math.round(
+                                        forecastData.daily.temperature_2m_max[
+                                            index
+                                        ]
+                                    ),
+                                    low: Math.round(
+                                        forecastData.daily.temperature_2m_min[
+                                            index
+                                        ]
+                                    ),
+                                    icon: info.icon,
+                                };
+                            }
+                        );
 
                         setWeeklyForecast(weekly);
                     } catch (err) {
-                        setError(err.message || "Unable to retrieve local weather.");
+                        setError(
+                            err.message ||
+                            "Unable to retrieve local weather."
+                        );
                     } finally {
                         setLoading(false);
                     }
                 },
                 () => {
-                    setError("Location permission denied or unavailable.");
+                    setError(
+                        "Location permission denied or unavailable."
+                    );
                     setLoading(false);
                 }
             );
         } catch (err) {
-            setError(err.message || "Unable to retrieve local weather.");
+            setError(
+                err.message || "Unable to retrieve local weather."
+            );
             setLoading(false);
         }
     }
-
 
     return {
         weather,
