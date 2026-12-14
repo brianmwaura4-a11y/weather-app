@@ -46,6 +46,8 @@ export async function getWeather(latitude, longitude) {
             "weather_code",
             "temperature_2m_max",
             "temperature_2m_min",
+            "sunrise",
+            "sunset",
         ].join(","),
         timezone: "auto",
         forecast_days: 7,
@@ -58,4 +60,24 @@ export async function getWeather(latitude, longitude) {
     }
 
     return response.json();
+}
+// Get current weather from our secure server-side endpoint
+export async function getCurrentWeather(location) {
+    const params = new URLSearchParams({
+        q: location,
+    });
+
+    const response = await fetch(
+        `/api/current-weather?${params}`
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            data.error || "Unable to retrieve current weather."
+        );
+    }
+
+    return data;
 }
